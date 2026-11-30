@@ -37,7 +37,7 @@ int acquire_and_save_frame(const char *path){
         exit_code = EXIT_FAILURE;
         goto closing;
     }
-    printf("Byte needed to store the image: %zu\n",capacity);
+    //printf("Byte needed to store the image: %zu\n",capacity);
 
     buffer = malloc(capacity);
     if(buffer == NULL){
@@ -59,8 +59,9 @@ int acquire_and_save_frame(const char *path){
         goto closing;
     }
 
-    printf("Captured %u x %u RGB image (%zu bytes): %s\n",
-           width, height, capacity, path);
+    /*printf("Captured %u x %u RGB image (%zu bytes): %s\n",
+           width, height, capacity, path);*/
+    //printf("Captured %s\n", path);
 
 
     closing:

@@ -16,7 +16,7 @@ make acquire_frame
 ./acquire_frame
 ```
 
-The student's `src/acquire_frame.c` allocates a 640x480 RGB destination, captures
+The manual capture program in `experiments/acquire_frame_main.c` allocates a 640x480 RGB destination, captures
 one image, writes `camera-frame.ppm` in the execution directory and frees the
 destination. An existing file with that name is overwritten after capture
 success. The current caller requests a 1000 ms frame-wait timeout.

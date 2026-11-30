@@ -5,7 +5,7 @@ Project Synapse brings together a voice assistant, Raspberry Pi sensors and came
 | Module | Purpose | Current state |
 |---|---|---|
 | [Nova](nova/README.md) | Personal voice assistant | Online and Local conversations, speaker verification and persistent personal memory on an Apple Silicon Mac |
-| [Cerberus](cerberus/README.md) | Motion detection and camera acquisition | PIR-triggered capture in C; a standalone Python YuNet script detects faces and saves crops on Mac and Raspberry Pi |
+| [Cerberus](cerberus/README.md) | Motion detection and camera acquisition | PIR-triggered still capture in C, followed by local face detection and recognition with YuNet and SFace |
 | Atlas | Coordination and personal remote access | Planned |
 
 ## Architecture
@@ -52,24 +52,24 @@ See the [Nova README](nova/README.md) for conversation controls, storage and cur
 
 ## Cerberus
 
-The current hardware is a Raspberry Pi 3 B+, Camera Module 3 NoIR and an HC-SR501 PIR sensor. A rising edge on BCM GPIO18 triggers a synchronous camera capture through a C API backed by libcamera. The image is saved as a 640×480 RGB PPM.
+The current hardware is a Raspberry Pi 3 B+, Camera Module 3 NoIR and an HC-SR501 PIR sensor. A rising edge on BCM GPIO18 triggers a synchronous camera capture through a C API backed by libcamera. The image is saved as a 640×480 RGB PPM. The C application then starts a Python process that detects faces with YuNet and checks them against a local reference gallery with SFace.
 
 On a configured Raspberry Pi, from the repository root:
 
 ```sh
 cd cerberus
 make cerberus
-mkdir -p images
+mkdir -p images/captured
 ./cerberus
 ```
 
-The default output is `images/camera-frame.ppm`. Pass an output path to choose another destination:
+The default output is `images/captured/camera-frame.ppm`. Pass an output path to choose another destination:
 
 ```sh
 ./cerberus images/motion.ppm
 ```
 
-The [Cerberus guide](cerberus/README.md) covers build requirements, sensor configuration and manual capture.
+The reference gallery is supplied locally and excluded from Git along with input photos and generated face data. The [Cerberus guide](cerberus/README.md) covers build requirements, sensor configuration, manual capture and recognition setup.
 
 ### Face detection
 
@@ -77,20 +77,23 @@ The YuNet script processes a still image with OpenCV, draws face boxes and saves
 
 I have checked single-face and five-person photos on Mac, then run the experiment on the Raspberry Pi without a graphical desktop. The Pi saves JPEG output for inspection on the Mac. Runtime has not yet been benchmarked. Image scale matters: reducing a large portrait resolved partial detections in the initial test.
 
-The script is [cerberus/src/face_detection.py](cerberus/src/face_detection.py). It accepts an input image and an existing output directory as positional arguments. From `cerberus/`, with its Python environment active:
+The script is [cerberus/experiments/face_detection.py](cerberus/experiments/face_detection.py). It accepts an input image and an existing output directory as positional arguments. From `cerberus/`, with its Python environment active:
 
 ```sh
-python src/face_detection.py images/camera-frame.ppm images
+python experiments/face_detection.py images/captured/camera-frame.ppm images
 ```
 
-Use a captured PPM or another supported image as input. The C capture application and Python detector are still run separately; automatic PIR-to-detector integration and identity recognition are still to come.
+Use a captured PPM or another supported image as input.
 
 ## Repository layout
 
 ```text
 cerberus/
   include/        C interfaces for GPIO, camera and capture
-  src/            C acquisition, libcamera backend and Python face detector
+  src/            Motion capture, libcamera backend and face recognition
+  legacy/         Control Center sources
+  experiments/    Manual capture and standalone face analysis tools
+  models/         Recognition models and local gallery; experimental models in others/
   Makefile        Motion capture, manual capture and legacy control targets
   README.md       Raspberry Pi setup and usage
 nova/
@@ -102,11 +105,11 @@ docs/
   control-center.md   Earlier temperature/button/LED prototype
 ```
 
-Local Keras notebooks, experiments, test utilities, generated images, virtual environments and private assets are kept outside the published source tree. The [Control Center guide](docs/control-center.md) documents the earlier NTC/PCF8591 circuit, which is separate from the current PIR/camera setup.
+Local Keras notebooks, unpublished experiments, test utilities, generated images, virtual environments and private assets are kept outside the published source tree. The [Control Center guide](docs/control-center.md) documents the earlier NTC/PCF8591 circuit, which is separate from the current PIR/camera setup.
 
 ## Next steps
 
-- Run YuNet on a Cerberus camera image, then connect detection to the acquisition workflow.
+- Validate the integrated capture and recognition workflow on Raspberry Pi.
 - Build a face dataset across separate recording sessions and train a recognizer with Keras, including error analysis and known/unknown evaluation.
 - Evaluate Nova's speaker matching and persistent memory across full spoken conversations; add memory correction and deletion controls, then wake word activation and tool use.
 - Develop Atlas contracts and coordination, with identity, authorization, TLS, secret handling and access limits before remote exposure.
@@ -114,4 +117,4 @@ Local Keras notebooks, experiments, test utilities, generated images, virtual en
 
 ## Stack
 
-C handles embedded application logic and Linux GPIO events. A C++ backend exposes libcamera capture through a C interface. Python powers Nova and the face-detection experiment; Keras is used for model development. Nova uses MLX on Apple Silicon, Ollama for local conversation and Qdrant for persistent vector storage.
+C handles embedded application logic and Linux GPIO events. A C++ backend exposes libcamera capture through a C interface. Python powers Nova and Cerberus face analysis; Keras is used for model development. Nova uses MLX on Apple Silicon, Ollama for local conversation and Qdrant for persistent vector storage.

@@ -6,8 +6,41 @@ __pycache__/
 *.py[cod]
 
 # Cerberus experiments and tests not yet released
-experiments/
+experiments/*
+!experiments/acquire_frame_main.c
+!experiments/face_detection.py
+!experiments/face_recognition_probe.py
 tests/
 
-# Cerberus images
+# Private photos, datasets, and capture outputs
 images/
+dataset/
+datasets/
+photos/
+captures/
+crops/
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.[pP][pP][mM]
+*.[pP][gG][mM]
+*.[pP][nN][mM]
+*.[hH][eE][iI][cC]
+*.[hH][eE][iI][fF]
+*.[wW][eE][bB][pP]
+*.[aA][vV][iI][fF]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[bB][mM][pP]
+*.[gG][iI][fF]
+*.[dD][nN][gG]
+*.[xX][mM][pP]
+
+# Face galleries, embeddings, probe reports, and models trained on local photos
+galleries/
+embeddings/
+*.npz
+*.npy
+*-[0-9]???????-[0-9]?????-[0-9]?????.json
+/models/**/face-recognition-*.keras
+/models/**/face-recognition-*.json
