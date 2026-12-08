@@ -11,6 +11,7 @@ import numpy as np
 IDENTITIES = ('alberto', 'jessica')
 
 def unit_vector(value):
+    """Return a finite, nonzero embedding normalized to unit length."""
     value = np.asarray(value, dtype=np.float32).reshape(-1)
     magnitude = np.linalg.norm(value)
     if not np.isfinite(value).all() or magnitude < 1e-08:
@@ -21,6 +22,7 @@ def unit_vector(value):
 class CerberusRecognizer:
 
     def __init__(self, models_dir):
+        """Load the YuNet detector and SFace encoder from the model directory."""
         self.models_dir = Path(models_dir)
         self.detector_path = self.models_dir / 'face_detection_yunet_2023mar.onnx'
         self.encoder_path = self.models_dir / 'face_recognition_sface_2021dec.onnx'
@@ -33,6 +35,7 @@ class CerberusRecognizer:
         self.metadata = None
 
     def extract_crop(self, crop):
+        """Align the dominant face in a crop and return its normalized embedding."""
         if crop is None or crop.size == 0:
             raise ValueError('Ritaglio non leggibile o vuoto')
         (h, w) = crop.shape[:2]
@@ -52,6 +55,7 @@ class CerberusRecognizer:
         return (unit_vector(self.encoder.feature(aligned)), aligned)
 
     def load(self, path):
+        """Validate the gallery and model hashes, then load the reference centroids."""
         with np.load(path, allow_pickle=False) as archive:
             centroids = archive['centroids'].copy()
             metadata = json.loads(str(archive['metadata'].item()))
@@ -74,6 +78,7 @@ class CerberusRecognizer:
         return metadata
 
     def classify_embedding(self, vector):
+        """Compare an embedding with the centroids using the gallery threshold and margin."""
         if self.centroids is None:
             raise ValueError('Caricare o costruire la galleria')
         scores = self.centroids @ unit_vector(vector)
@@ -90,6 +95,7 @@ class CerberusRecognizer:
         return dict(status=status, identity=name, scores={p: float(s) for (p, s) in zip(IDENTITIES, scores)}, margin=gap)
 
     def recognize_crop(self, crop):
+        """Classify a face crop and return its result and aligned image."""
         if self.centroids is None:
             raise ValueError('Caricare o costruire la galleria')
         try:
@@ -99,9 +105,14 @@ class CerberusRecognizer:
         return (self.classify_embedding(vector), aligned)
 
     def recognize_image(self, path):
+        """Read an image from disk and recognize the faces in it."""
         image = cv.imread(str(path))
         if image is None:
             raise ValueError(f'Immagine non leggibile: {path}; usare PPM/JPG/PNG')
+        return self.recognize_frame(image)
+
+    def recognize_frame(self, image):
+        """Detect and classify faces in a frame and report boxes in its original coordinates."""
         (h, w) = image.shape[:2]
         small = image
         if max(h, w) > 960:

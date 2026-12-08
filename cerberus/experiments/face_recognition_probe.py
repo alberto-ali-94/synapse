@@ -14,6 +14,7 @@ import time
 import cv2 as cv
 
 def main():
+    """Recognize a still image or crop and save an annotated JPEG and a JSON report."""
     root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('image', type=Path, help='Input PPM/JPG/PNG image')

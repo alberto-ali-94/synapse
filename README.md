@@ -52,38 +52,31 @@ See the [Nova README](nova/README.md) for conversation controls, storage and cur
 
 ## Cerberus
 
-The current hardware is a Raspberry Pi 3 B+, Camera Module 3 NoIR and an HC-SR501 PIR sensor. A rising edge on BCM GPIO18 triggers a synchronous camera capture through a C API backed by libcamera. The image is saved as a 640×480 RGB PPM. The C application then starts a Python process that detects faces with YuNet and checks them against a local reference gallery with SFace.
+The current prototype streams RTSP from a SONOFF CAM-PT2 and waits for ONVIF motion events. It saves the segments around each accepted event as an MP4 and keeps listening. The video recognition command can analyze a saved clip using YuNet and SFace.
 
 On a configured Raspberry Pi, from the repository root:
 
 ```sh
 cd cerberus
 make cerberus
-mkdir -p images/captured
 ./cerberus
 ```
 
-The default output is `images/captured/camera-frame.ppm`. Pass an output path to choose another destination:
+The default output is `events/YYYYMMDD/main_camera/evt-YYYYMMDDhhmmss/clip.mp4`. Pass an archive root to use the same directory layout on another disk:
 
 ```sh
-./cerberus images/motion.ppm
+./cerberus /mnt/ssd/cerberus/events
 ```
 
-The reference gallery is supplied locally and excluded from Git along with input photos and generated face data. The [Cerberus guide](cerberus/README.md) covers build requirements, sensor configuration, manual capture and recognition setup.
+The reference gallery is supplied locally and excluded from Git along with input photos and generated face data. The [Cerberus guide](cerberus/README.md) covers build requirements, legacy CSI capture and recognition setup.
 
 ### Face detection
 
-The YuNet script processes a still image with OpenCV, draws face boxes and saves each valid face crop separately. Input dimensions come from the loaded image, crop coordinates are bounded by the image edges, and annotations are drawn on a separate copy.
-
-I have checked single-face and five-person photos on Mac, then run the experiment on the Raspberry Pi without a graphical desktop. The Pi saves JPEG output for inspection on the Mac. Runtime has not yet been benchmarked. Image scale matters: reducing a large portrait resolved partial detections in the initial test.
-
-The script is [cerberus/experiments/face_detection.py](cerberus/experiments/face_detection.py). It accepts an input image and an existing output directory as positional arguments. From `cerberus/`, with its Python environment active:
+The YuNet experiment samples a video with OpenCV and saves the original frames, annotated copies when faces are detected, and individual face crops. From `cerberus/`, with its Python environment active, run [face_detection.py](cerberus/experiments/face_detection.py):
 
 ```sh
-python experiments/face_detection.py images/captured/camera-frame.ppm images
+python experiments/face_detection.py path/to/clip.mp4 images/face_detection/sonoff --frames 5
 ```
-
-Use a captured PPM or another supported image as input.
 
 ## Repository layout
 

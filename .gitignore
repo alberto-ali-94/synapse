@@ -4,11 +4,13 @@
 
 # macOS metadata
 .DS_Store
+.vscode
 
 # Local learning notes, scratch work and archived probes
 /Appunti/
 /test/
 /Keras_Practice/
+/frames_estratti/
 
 
 

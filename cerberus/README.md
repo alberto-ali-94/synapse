@@ -1,119 +1,98 @@
 # Cerberus
 
-Cerberus is the Raspberry Pi acquisition module in [Project Synapse](../README.md). It captures a camera frame when a PIR sensor reports motion, then detects and recognizes faces using a local reference gallery.
+Cerberus is the camera acquisition module in [Project Synapse](../README.md). It runs on a Raspberry Pi, listens for motion events from a SONOFF CAM-PT2 and archives the video around each event as an MP4. Python commands can detect or recognize faces locally in the saved clips.
 
-## Hardware and runtime
+## How capture works
 
-- Raspberry Pi 3 B+ running Linux with GPIO character-device API v2.
-- Raspberry Pi Camera Module 3 NoIR, accessed through libcamera.
-- HC-SR501 PIR sensor, currently configured with its jumper in L mode.
-- C application logic with a C++20 libcamera backend exposed through `include/camera.h`.
+1. **RTSP video.** FFmpeg reads the camera stream over TCP, copies the video track into MPEG-TS segments and writes their timestamps to a CSV index. The segments live in a temporary session under `/dev/shm/cerberus/`.
+2. **Motion events.** A Python listener subscribes to ONVIF notifications, renews the subscription and sends a `MOTION` line to the C process through a pipe.
+3. **Clip assembly.** Cerberus keeps recent segments in a circular buffer. On motion it selects one available segment from before the event and the next three. FFmpeg joins the selected segments in chronological order without re-encoding. The segment counts are defined in [`include/buf_seg_mgr.h`](include/buf_seg_mgr.h).
+4. **Archive.** Cerberus writes the clip to a temporary file in the event directory and publishes it as `clip.mp4` after FFmpeg finishes. It then returns to listening.
 
-The current Raspberry Pi installation is console-only. Face detection and recognition use headless OpenCV.
+## Installation
 
-The configured sensor connections are:
+Use a Raspberry Pi running Raspberry Pi OS with Python 3.10 or later and a SONOFF CAM-PT2 on the same local network. Enable RTSP and ONVIF on the camera and have its stream URL and ONVIF connection details ready.
 
-| HC-SR501 | Raspberry Pi connection |
-|---|---|
-| VCC | 5 V, physical pin 2 |
-| GND | Ground, physical pin 6 |
-| OUT | BCM GPIO18, physical pin 12 |
-
-BCM numbering and physical header positions are different numbering schemes. These connections describe the HC-SR501 used in this build; verify the pin labels on the actual module before wiring. The earlier thermistor/button/LED circuit is documented separately in [Control Center](../docs/control-center.md).
-
-## Build
-
-The camera targets require GCC, a C++20-capable G++, Make, `pkg-config`, libcamera development headers and a working libcamera camera stack. The application also needs permission to access the camera and `/dev/gpiochip0`.
-
-From `cerberus/`:
+Install the C toolchain, FFmpeg and Python virtual-environment support on the Pi.
 
 ```sh
-make camera-check
-make cerberus
-mkdir -p images/captured
+sudo apt update
+sudo apt install build-essential ffmpeg python3 python3-venv
 ```
 
-Plain `make` builds the earlier `control_center` target from `legacy/control_center/` and the shared GPIO and I/O sources. Select `cerberus` explicitly for motion-triggered capture.
-
-## Motion-triggered capture
+From the repository root, create the Python environment in `cerberus/`.
 
 ```sh
+cd cerberus
+python3 -m venv --prompt cerberus .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+[`requirements.txt`](requirements.txt) installs [`onvif-python`](https://pypi.org/project/onvif-python/0.4.7/) for the motion listener, and NumPy and `opencv-python-headless` for face analysis.
+
+## Camera setup and launch
+
+On a new installation, create the private configuration from the example. Run these commands from `cerberus/` as the user who will run Cerberus.
+
+```sh
+install -d -m 700 .private
+install -m 600 camera.conf.example .private/camera.conf
+```
+
+Open `.private/camera.conf` in a text editor and set the fields for your camera. Use one `KEY=value` per line without shell quotes. The local file is excluded from Git. Keep it owned by the account that runs Cerberus and readable only by that account.
+
+| Field | Value |
+|---|---|
+| `RTSP_URL` | Full RTSP URL of the video stream |
+| `ONVIF_HOST` and `ONVIF_PORT` | Camera address and ONVIF service port |
+| `ONVIF_USERNAME` and `ONVIF_PASSWORD` | ONVIF username and password |
+
+Only [`camera.conf.example`](camera.conf.example), which contains placeholders, belongs in the repository.
+
+From `cerberus/`, build and run the program.
+
+```sh
+make cerberus
 ./cerberus
 ```
 
-The application requests both edges on BCM GPIO18 and waits using `poll`. A rising edge calls `acquire_and_save_frame` and starts recognition after the file is saved. A falling edge leaves the frame in place.
-
-The default output is `images/captured/camera-frame.ppm`, a 640×480 RGB P6 PPM. Each capture overwrites the previous file. Supply a single output-path argument to choose another destination:
+The default archive path is `events/YYYYMMDD/main_camera/evt-YYYYMMDDhhmmss/clip.mp4`. The day directory uses local time and the event ID uses UTC. Pass an archive root to keep the same layout on another disk.
 
 ```sh
-./cerberus images/motion.ppm
+./cerberus /mnt/ssd/cerberus/events
 ```
 
-Relative paths are resolved from the working directory, and the destination directory must exist. Capture, save or recognition failures terminate the acquisition loop with a nonzero exit status. Stop the program with Ctrl+C or SIGTERM.
+Press **Ctrl+C** or send **SIGTERM** to stop capture and clean up the temporary session.
 
-Capture, saving and recognition are synchronous. The GPIO loop waits for them to finish before reading another event. Latency, event backlog behavior and sustained operation have not yet been benchmarked. An already-high sensor output does not generate a retroactive rising edge when the program starts.
+## Face analysis
 
-The application defaults libcamera logging to errors unless `LIBCAMERA_LOG_LEVELS` is already set. For camera diagnostics:
+The face-analysis commands take a saved video or still image. YuNet locates faces. The recognition engine aligns each face, extracts an SFace embedding and compares it with the reference centroids in a local gallery.
+
+The two ONNX models are in `models/`. For recognition, also place your matching `sface_gallery_centroid_v1.npz` in that directory. The engine checks that the gallery was built with those exact detector and encoder files. Keep the gallery and reference images local.
+
+From `cerberus/`, use the command for the output you need.
+
+| Command | Output |
+|---|---|
+| [`experiments/face_detection.py`](experiments/face_detection.py) | Sampled frames, annotated JPEGs and face crops |
+| [`src/face_recognition_video.py`](src/face_recognition_video.py) | JSON with sampled frame indices, estimated timestamps and face results |
+| [`experiments/face_recognition.py`](experiments/face_recognition.py) | A line of recognition output per face in a still image |
+| [`experiments/face_recognition_probe.py`](experiments/face_recognition_probe.py) | An annotated still image and a JSON report |
 
 ```sh
-LIBCAMERA_LOG_LEVELS='*:INFO' ./cerberus
+.venv/bin/python experiments/face_detection.py path/to/clip.mp4 images/face_detection/sonoff --frames 5
+.venv/bin/python src/face_recognition_video.py path/to/clip.mp4 --frames 5
+.venv/bin/python experiments/face_recognition.py path/to/frame.jpg
+.venv/bin/python experiments/face_recognition_probe.py path/to/frame.jpg
 ```
 
-## Manual capture
+## Manual CSI capture
 
-The standalone executable takes one frame without waiting for the PIR:
+The separate CSI utility captures a single RGB frame and saves it as a PPM. On a Pi with a working CSI camera stack, install `libcamera-dev` and `pkg-config`, then build and run it from `cerberus/`. [CSI capture API](docs/camera-c-api.md)
 
 ```sh
+sudo apt install libcamera-dev pkg-config
 make acquire_frame
+mkdir -p images
 ./acquire_frame images/manual.ppm
 ```
-
-Without a path argument, it writes `camera-frame.ppm` in the working directory. The camera API returns RGB bytes; the capture helpers write the PPM file. The default frame contains 921,600 pixel-data bytes plus the PPM header.
-
-## Face detection
-
-The script is [experiments/face_detection.py](experiments/face_detection.py), using OpenCV's `FaceDetectorYN` and `models/face_detection_yunet_2023mar.onnx`. Input and generated images are excluded from Git; provide an image to analyze.
-
-Its current workflow is:
-
-1. Load the image supplied as the first command-line argument.
-2. Configure YuNet with the image width and height and a score threshold of 0.6.
-3. Detect faces and bound crop coordinates to the image dimensions.
-4. Copy each valid crop from the unannotated image.
-5. Draw rectangles on a separate image and save JPEG outputs.
-
-Output files are `face_1.jpg`, `face_2.jpg`, and so on, plus `yunet_result.jpg` for the annotated image, all inside the directory supplied as the second argument. A new run reuses these names; files left by a run with more faces are not removed automatically. No output is written when no faces are detected.
-
-The script uses `opencv-python-headless` on the Pi; the installed version in the current setup is 4.14.0. No TensorFlow or Keras runtime is needed for this detector. From `cerberus/`, activate the Python environment and pass an input image and output directory:
-
-```sh
-python experiments/face_detection.py images/test_multiple_faces.jpeg images
-```
-
-Single-face and five-person photos have been checked on Mac. Detection, annotated-image saving and individual crop saving have also been run on the Raspberry Pi, with output transferred to the Mac for inspection. A large portrait initially produced partial detections; reducing the image to 25% resolved that case. Resizing is currently a manual experiment, not an automatic scale-selection pipeline.
-
-Both arguments are required; relative paths use the working directory. The output directory must already exist, while the model is located relative to the script. An unreadable input or failed save returns a nonzero exit status; a completed analysis with no faces returns zero.
-
-## Face recognition
-
-After saving a frame, `cerberus` runs [src/face_recognition.py](src/face_recognition.py) with the image path. The script uses YuNet to locate faces and SFace to compare them with the reference gallery. It writes one result per detected face to stdout. The C program prints each line with the prefix `[C RECEIVED]`. Possible results are `RECOGNIZED <name>`, `UNKNOWN`, `UNCERTAIN` and `UNUSABLE`. A frame with no detected faces returns `NO_FACE`.
-
-The Python environment needs NumPy and `opencv-python-headless` with `FaceDetectorYN` and `FaceRecognizerSF`. Launch from `cerberus/`. The current Pi configuration calls `/home/pi/projects/synapse/cerberus/.venv/bin/python`.
-
-Keep `face_detection_yunet_2023mar.onnx`, `face_recognition_sface_2021dec.onnx` and the local `sface_gallery_centroid_v1.npz` in `models/`. The gallery must match the two ONNX models. The gallery, photos, datasets and generated face data are excluded from Git. Experimental models and alternate galleries are stored in `models/others/`.
-
-To inspect recognition on a saved frame, run the [offline probe](experiments/face_recognition_probe.py) from `cerberus/`:
-
-```sh
-.venv/bin/python experiments/face_recognition_probe.py images/captured/camera-frame.ppm
-```
-
-The probe saves an annotated JPEG and a JSON report under `images/face_recognition/`. Pass `--gallery` with the path to an alternate gallery to test it with the same models.
-
-## Next steps
-
-- Validate the integrated capture and recognition workflow on the Raspberry Pi with the Camera Module 3 NoIR.
-- Collect a face dataset across separate sessions and train a Keras recognizer with known/unknown evaluation.
-- Add bounded frame history, event clips and Atlas event delivery.
-
-The current implementation captures and analyzes still images.

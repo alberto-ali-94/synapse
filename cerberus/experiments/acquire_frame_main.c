@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+/** @brief Writes packed RGB pixels to a P6 PPM file. */
 static int save_ppm(const char *path, const unsigned char *pixels,
                     unsigned int width, unsigned int height, size_t bytes)
 {
@@ -19,6 +20,7 @@ static int save_ppm(const char *path, const unsigned char *pixels,
 }
 
 
+/** @brief Captures one CSI camera frame and saves it as a PPM image. */
 int main(int argc, char *argv[]){
     const unsigned int width = 640;
     const unsigned int height = 480;

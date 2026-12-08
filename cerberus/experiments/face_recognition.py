@@ -7,15 +7,18 @@ import sys
 
 import cv2 as cv
 
-from face_recognition_engine import CerberusRecognizer
-
 
 def main():
+    """Recognize faces in a still image and print one status line per face."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('image', type=Path, help='Camera frame in PPM format')
     args = parser.parse_args()
 
-    models_dir = Path(__file__).resolve().parent.parent / 'models'
+    root = Path(__file__).resolve().parent.parent
+    sys.path.insert(0, str(root / 'src'))
+    from face_recognition_engine import CerberusRecognizer
+
+    models_dir = root / 'models'
     try:
         engine = CerberusRecognizer(models_dir)
         engine.load(models_dir / 'sface_gallery_centroid_v1.npz')

@@ -1,3 +1,7 @@
+# Local camera configuration and compiled executable
+/.private/
+/cerberus
+
 # Local Python environment and bytecode
 /config.toml
 .venv/
@@ -9,11 +13,13 @@ __pycache__/
 experiments/*
 !experiments/acquire_frame_main.c
 !experiments/face_detection.py
+!experiments/face_recognition.py
 !experiments/face_recognition_probe.py
 tests/
 
 # Private photos, datasets, and capture outputs
 images/
+/events/
 dataset/
 datasets/
 photos/

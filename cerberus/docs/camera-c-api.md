@@ -61,10 +61,10 @@ another CameraManager concurrently in the same process.
 ## Files and validation
 
 ```text
-include/camera.h         public C interface
-src/camera.cpp           private camera backend and pixel conversion
-src/acquire_frame.c      student's C application
-Makefile                 default sensor build plus optional acquire_frame target
+include/camera.h                  public C interface
+legacy/csi_camera/camera.cpp      private camera backend and pixel conversion
+legacy/csi_camera/acquire_frame.c CSI capture helper
+Makefile                         optional acquire_frame target
 ```
 
 Local checks cover RGB channel order, row padding, truncation, bounds and

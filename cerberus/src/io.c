@@ -5,6 +5,8 @@
 #include <errno.h>
 #include <limits.h>
 
+/** @brief Prints the Cerberus logo to stdout and flushes the stream.
+ * Stampa il logo di Cerberus su stdout e svuota il buffer di output. */
 void print_cerberus_logo(void) {
     /* Keep the terminal dependency local to this function. */
     #include <sys/ioctl.h>
@@ -83,18 +85,24 @@ void print_cerberus_logo(void) {
     fflush(stdout);
 }
 
+/** @brief Prints the Control Center command menu.
+ * Stampa il menu dei comandi del Control Center. */
 void print_menu(void){
     printf("========================================\n");
     printf("\tRASPBERRY CONTROL CENTER\t\n");
     printf("========================================\n\n");
 }
 
+/** @brief Initializes the state used to read a line from stdin.
+ * Inizializza lo stato per leggere una riga da stdin. */
 void init_input(input_state *state){
     state->used = 0;
     state->discarding = 0;
     state->buf[0] = '\0';
 }
 
+/** @brief Accumulates temperature input and returns 1 for a number, 0 to continue, or -1 on EOF or error.
+ * Accumula l’input della temperatura. Restituisce 1 per un numero, 0 per continuare o -1 in caso di EOF o errore. */
 int read_input(input_state *state, int *output){
     size_t ctr = 0;
     int flg = 0;
@@ -158,10 +166,14 @@ int read_input(input_state *state, int *output){
         }   
 }
 
+/** @brief Reads an integer from stdin and returns the scanf result.
+ * Legge un intero da stdin e restituisce l’esito di scanf. */
 int read_integer(int *p){
     return scanf("%d",p);
 }
 
+/** @brief Converts a newline-terminated decimal string to an int.
+ * Converte in un int una stringa decimale terminata da un carattere di nuova riga. */
 int str_to_int(char *str, int *result){
     long i;
     char *eob;
@@ -190,6 +202,8 @@ int str_to_int(char *str, int *result){
     }
 }
 
+/** @brief Clears the terminal and returns the cursor to its starting position.
+ * Pulisce il terminale e riporta il cursore alla posizione iniziale. */
 void clear_screen(void) {
     printf("\033[2J\033[H");
     fflush(stdout);
