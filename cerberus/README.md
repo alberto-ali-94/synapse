@@ -1,6 +1,6 @@
 # Cerberus
 
-Cerberus is the camera acquisition module in [Project Synapse](../README.md). It runs on a Raspberry Pi, listens for motion events from a SONOFF CAM-PT2 and archives the video around each event as an MP4. Python commands can detect or recognize faces locally in the saved clips.
+Cerberus is the camera acquisition module in [Project Synapse](../README.md). It runs on a Raspberry Pi, listens for motion events from a SONOFF CAM-PT2 and archives the video around each event as an MP4. Cerberus then runs local face recognition on the saved clips.
 
 ## How capture works
 
@@ -8,6 +8,7 @@ Cerberus is the camera acquisition module in [Project Synapse](../README.md). It
 2. **Motion events.** A Python listener subscribes to ONVIF notifications, renews the subscription and sends a `MOTION` line to the C process through a pipe.
 3. **Clip assembly.** Cerberus keeps recent segments in a circular buffer. On motion it selects one available segment from before the event and the next three. FFmpeg joins the selected segments in chronological order without re-encoding. The segment counts are defined in [`include/buf_seg_mgr.h`](include/buf_seg_mgr.h).
 4. **Archive.** Cerberus writes the clip to a temporary file in the event directory and publishes it as `clip.mp4` after FFmpeg finishes. It then returns to listening.
+5. **Face recognition.** Cerberus queues each saved clip for a Python process and keeps capturing while it runs. The script analyzes five sampled frames by default and writes one JSON record per clip to stdout.
 
 ## Installation
 
@@ -66,9 +67,9 @@ Press **Ctrl+C** or send **SIGTERM** to stop capture and clean up the temporary 
 
 ## Face analysis
 
-The face-analysis commands take a saved video or still image. YuNet locates faces. The recognition engine aligns each face, extracts an SFace embedding and compares it with the reference centroids in a local gallery.
+Cerberus launches [`src/face_recognition_video.py`](src/face_recognition_video.py) after saving each clip. The JSON includes the video path, sampled frame indices, estimated timestamps and face results. The same script can be run manually, along with the still-image and detection commands. YuNet locates faces. The recognition engine aligns each face, extracts an SFace embedding and compares it with the reference centroids in a local gallery.
 
-The two ONNX models are in `models/`. For recognition, also place your matching `sface_gallery_centroid_v1.npz` in that directory. The engine checks that the gallery was built with those exact detector and encoder files. Keep the gallery and reference images local.
+The two ONNX models are in `models/`. Place your matching `sface_gallery_centroid_v1.npz` in that directory to enable recognition. The engine checks that the gallery was built with those exact detector and encoder files. Keep the gallery and reference images local.
 
 From `cerberus/`, use the command for the output you need.
 
