@@ -1,0 +1,28 @@
+[Unit]
+Description=Nova private mobile backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nova
+Group=nova
+WorkingDirectory=/opt/synapse/nova
+Environment=HOME=/var/lib/nova
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=OMP_NUM_THREADS=2
+Environment=MKL_NUM_THREADS=2
+EnvironmentFile=/etc/nova/mobile.env
+ExecStart=/opt/nova-venv/bin/python -m nova_service serve --host ${NOVA_HOST} --port 8765 --cert /etc/nova/fullchain.pem --key /etc/nova/server.key
+Restart=on-failure
+RestartSec=10
+UMask=0077
+StateDirectory=nova
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/synapse/nova/.private/mobile
+
+[Install]
+WantedBy=multi-user.target

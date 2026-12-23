@@ -1,0 +1,10 @@
+build-essential
+ca-certificates
+ffmpeg
+git
+libcurl4-openssl-dev
+python3
+python3-venv
+libcjson-dev
+libsqlite3-dev
+sqlite3

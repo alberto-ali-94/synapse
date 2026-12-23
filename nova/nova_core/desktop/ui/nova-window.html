@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova</title>
+<style>
+html,body,#vespro{width:100%;height:100%;margin:0;overflow:hidden;background:#0e0d12}
+#vespro .vs-shell{width:100%;height:100%;background:radial-gradient(ellipse at 50% 40%,#32171d 0%,#181016 40%,#0e0d12 73%);color:#fff3e8;position:relative;overflow:hidden;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;box-shadow:inset 0 0 0 1px #ffffff18;isolation:isolate;color-scheme:dark;--peach:#ffab87}
+#vespro *{box-sizing:border-box}
+#vespro [hidden]{display:none!important}
+#vespro button{display:inline-grid;place-items:center;flex:none;color:inherit;background:transparent;padding:0;width:44px;height:44px;font:inherit;border:0;border-radius:50%;transition:background .2s,transform .2s}
+#vespro button:where(:enabled:not(.mic,.send)):hover{background:#ffffff12;transform:scale(1.05)}
+#vespro button:active{transform:scale(.97)}
+#vespro button:focus-visible{outline:2px solid #ffc399;outline-offset:3px}
+#vespro svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;display:block}
+#vespro header{position:absolute;inset:15px 15px auto 27px;height:44px;display:flex;align-items:center;justify-content:space-between;z-index:2}
+#vespro .word{font-size:16px;font-weight:550;letter-spacing:5px}
+#vespro .size{color:#d8cbc9}
+#vespro .art{position:absolute;inset:38px 0 240px;max-width:920px;margin:auto;pointer-events:none}
+#vespro canvas{display:block;width:100%;height:100%}
+#vespro .copy{position:absolute;inset:auto 24px 133px;height:100px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:8px}
+#vespro .title,#vespro .who{font:400 34px/1.14 'Iowan Old Style',Georgia,serif;letter-spacing:-.8px}
+#vespro .tools{position:absolute;bottom:51px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:34px}
+#vespro .soft{background:#ffffff08;box-shadow:inset 0 0 0 1px #ffede51c;color:#eadedc;width:48px;height:48px}
+#vespro .mic{position:relative;background:linear-gradient(145deg,#ffe4b2,#ff976f 60%,#ff665c);color:#341315;width:68px;height:68px;box-shadow:0 6px 38px #ff66432a,inset 0 1px 2px #fff9,inset 0 -2px 3px #8a23083d}
+#vespro .mic::after{content:"";position:absolute;inset:-5px;border-radius:inherit;pointer-events:none;border:1px solid #ffc599a8;box-shadow:0 0 18px #ff865850;opacity:0;transition:opacity .18s ease-out}
+#vespro .mic:enabled:hover::after{opacity:1}
+#vespro .mic svg{width:27px;height:27px;stroke-width:1.7}
+#vespro .active .mic{background:#412227;box-shadow:0 0 0 1px #ff9a79,0 0 32px #ff684420;color:#ffaf8a}
+#vespro .foot{position:absolute;bottom:17px;width:100%;text-align:center;font-size:12px;color:#b1a2a5}
+#vespro .sheet{position:absolute;inset:0 0 143px;z-index:4;padding:16px 22px 6px;background:#110f14;display:flex;flex-direction:column}
+#vespro .reading .art,#vespro .reading .copy{visibility:hidden}
+#vespro .soft[aria-expanded=true]{background:#ff92661a;color:#ffb48c;box-shadow:inset 0 0 0 1px #ffae8660}
+#vespro .sheethead{display:flex;justify-content:space-between;align-items:center}
+#vespro h2{margin:0;font:500 19px/1.2 -apple-system,sans-serif}
+#vespro .log{display:flex;flex-direction:column;gap:16px;overflow:auto;flex:1;padding:20px 0}
+#vespro .profile{text-align:center}
+#vespro .id{margin:22px auto 14px;font:30px/76px Georgia;width:76px;border-radius:50%;background:#49272a;color:#ffcca9}
+#vespro .who{margin-bottom:42px}
+#vespro .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff15;padding:17px 0}
+#vespro .row span,#vespro .note{color:#bfb0b4}
+#vespro .note{margin-top:24px;text-align:left}
+#vespro .mini .art{inset:50% auto auto 2px;transform:translateY(-50%);width:94px;height:94px}
+#vespro .mini header{inset:50% 10px auto auto;transform:translateY(-50%)}
+#vespro .mini :is(.word,.foot,.soft,.caption){display:none}
+#vespro .mini .copy{inset:0 122px 0 100px;align-items:flex-start;text-align:left;height:auto}
+#vespro .mini .title{font:500 16px/1.2 -apple-system,sans-serif;letter-spacing:0}
+#vespro .mini .tools{inset:0 65px 0 auto}
+#vespro .mini .mic{width:46px;height:46px}
+#vespro .mini .mic svg{width:21px;height:21px}
+#vespro .quoting .title,#vespro .live{font:500 13px/1.3 -apple-system,sans-serif;letter-spacing:0;color:#ffb58f}
+#vespro .live{text-align:center;margin:10px auto 0}
+#vespro .reading{background:linear-gradient(180deg,#191217,#100e13 85%)}
+#vespro .reading header{visibility:hidden}
+#vespro .sheet{background:transparent}
+#vespro .wave{height:20px;align-items:center;gap:3px;display:none}
+#vespro .listening:not(.mini) .wave{display:flex}
+#vespro .wave i{display:block;width:2px;height:20px;background:#ffb18a;border-radius:4px;transform:scaleY(.25)}
+#vespro .row{flex-wrap:wrap}
+#vespro .mini .art{max-width:29%}
+@media(max-width:364px){
+ #vespro .mini .title{font-size:14px}
+ #vespro .mini .copy{left:86px;right:111px}
+ #vespro .mini .tools{right:62px}
+ #vespro .mini header{right:8px}
+ #vespro .mini .size:focus-visible{outline-offset:1px}
+ #vespro .mini .art{width:80px}
+ #vespro .profile .note{font-size:13px}
+ #vespro .id{margin-top:12px}
+ #vespro .who{margin-bottom:18px}
+}
+#vespro .profile{overflow:auto}
+
+#vespro .guided .copy{height:min(210px,42vh);gap:10px}
+#vespro .guided .art{bottom:calc(135px + min(210px,42vh))}
+#vespro .guided .title{font-size:26px}
+#vespro .guided .nv-hint{line-height:20px;min-height:0}
+#vespro .sheet{max-width:680px;margin:auto}
+#vespro .nv-hint{max-width:420px;overflow:auto;overflow-wrap:anywhere;color:#c4b5b4;text-wrap:balance}
+#vespro .nv-hint:empty{display:none}
+#vespro .quoting .copy{height:130px}
+#vespro .quoting .art{bottom:264px}
+#vespro .viewport{width:100%;max-width:540px;max-height:99px;overflow:hidden;flex:none}
+#vespro .caption{position:relative;font:400 24px/33px 'Iowan Old Style',Georgia,serif;letter-spacing:-.3px;overflow-wrap:anywhere;transition:transform .28s ease-in-out}
+#vespro .caption span{color:#aba0a9;transition:color .12s}
+#vespro .caption .lit{color:#fff4e8}
+#vespro .caption .current{color:#ffac70}
+#vespro .question{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#vespro .nv-message{flex:none;align-self:flex-start;max-width:90%;padding:12px 16px;border-radius:20px 20px 20px 4px}
+#vespro .nv-message:not(.mine){background:linear-gradient(135deg,#67331f,#48221c);box-shadow:inset 0 0 0 1px #ff976f55;color:#fff4ea}
+#vespro .nv-message span{display:block;margin-bottom:5px;letter-spacing:2px;color:#ffb180;font:650 11px/1.3 -apple-system,sans-serif}
+#vespro .nv-message p{margin:0;font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+#vespro .mine{align-self:flex-end;background:#30252b;border-radius:20px 20px 4px 20px}
+#vespro .mine p{font-size:15px}
+#vespro .mine span{display:none}
+#vespro .nv-empty{margin:auto;color:#c4b5b4}
+#vespro .nv-memory-status{overflow-wrap:anywhere}
+#vespro .nv-enroll,#vespro .nv-retry{border-radius:24px;width:auto;background:#46252a;padding:0 20px;color:#ffbd96}
+#vespro .nv-enroll{margin:22px auto}
+#vespro button:disabled{opacity:.48;transform:none}
+#vespro button:enabled{cursor:pointer}
+#vespro .mini .copy>:not(.title){display:none}
+#vespro .mini .title{max-width:100%;overflow-wrap:anywhere}
+#vespro .mini .tools{gap:0}
+#vespro .mini .art{height:min(94px,100%)}
+@media(max-width:370px){
+ #vespro .caption{font-size:21px}
+ #vespro .title{font-size:28px}
+ #vespro .tools{gap:26px}
+}
+@media(max-height:520px){
+ #vespro .vs-shell:not(.mini) header{top:5px}
+ #vespro .vs-shell:not(.mini) .art{top:14px;bottom:218px}
+ #vespro .vs-shell:not(.mini) .copy{bottom:93px}
+ #vespro .vs-shell:not(.mini) .tools{bottom:29px}
+ #vespro .vs-shell:not(.mini) .mic{width:54px;height:54px}
+ #vespro .vs-shell.guided:not(.mini) .art{bottom:calc(93px + 42vh)}
+ #vespro .foot{bottom:6px}
+ #vespro .sheet{bottom:94px}
+}
+#vespro .writing .tools,#vespro .writing .foot{display:none}
+#vespro .writing .sheet{bottom:0;padding-bottom:20px}
+#vespro .heading{flex:1}
+#vespro .chat-info{margin-top:5px;font-size:12px;color:#c5b5b6}
+#vespro .writing .nv-empty{text-align:center;font:28px/1.2 'Iowan Old Style',Georgia,serif;color:#fff4ea}
+#vespro .writing .live{margin:0 auto 10px}
+#vespro .composer{margin-top:8px;display:flex;align-items:flex-end;gap:8px;flex:none;padding:7px 7px 7px 17px;border-radius:26px;background:#282127;box-shadow:inset 0 0 0 1px #ffdfcc20}
+#vespro .composer:focus-within{box-shadow:inset 0 0 0 1px #ffb48c85}
+#vespro textarea{min-width:0;flex:1;height:38px;max-height:min(128px,25vh);border:0;outline:none;resize:none;padding:8px 0;background:transparent;color:inherit;caret-color:#ffb48c;font:16px/22px -apple-system,sans-serif}
+#vespro textarea::placeholder{color:#bcadb0}
+#vespro .send{width:38px;height:38px;background:linear-gradient(145deg,#ffe4b2,#ff976f 65%,#ff665c);color:#341315}
+#vespro .send:enabled:hover{box-shadow:0 0 14px #ff925855}
+#vespro .send svg{stroke-width:2}
+#vespro .send:disabled{background:#46393d;color:#ddc8c0;opacity:1}
+#vespro .new-chat{color:#f3c7b1}
+#vespro .switch-text{margin:8px auto 0;width:auto;border-radius:20px;padding:0 16px;font-size:14px;color:#ffbd96;background:#46252a}
+#vespro .sheethead{flex:none}
+@media(max-width:370px){
+ #vespro .sheet{padding-left:14px;padding-right:14px}
+ #vespro .chat-info{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#vespro *,#vespro .mic::after{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="vespro">
+ <main class="vs-shell" aria-label="Nova">
+  <header>
+   <div class="word">NOVA</div>
+   <button class="size" aria-label="Riduci a barra"></button>
+  </header>
+  <div class="art"><canvas aria-hidden="true"></canvas></div>
+  <div class="copy">
+   <div class="title nv-status" role="status">Caricamento</div>
+   <div class="wave" aria-hidden="true"></div>
+   <div class="nv-hint"></div>
+   <div class="viewport" hidden><div class="caption"></div></div>
+   <button class="nv-retry" hidden>Riprova</button>
+  </div>
+  <div class="tools">
+   <button class="chat soft nv-chat" aria-label="Conversazione" aria-expanded="false"></button>
+   <button class="mic nv-mic" aria-label="Avvia conversazione" disabled></button>
+   <button class="user soft" aria-label="Profilo vocale" aria-expanded="false"></button>
+  </div>
+  <div class="foot"></div>
+  <aside class="sheet" hidden aria-labelledby="panel-title">
+   <div class="sheethead">
+    <div class="heading"><h2 id="panel-title"></h2><div class="chat-info" hidden></div></div>
+    <button class="new-chat" hidden></button>
+    <button class="back" aria-label="Chiudi"></button>
+   </div>
+   <div class="nv-empty"></div>
+   <div class="log nv-messages" role="log" aria-live="polite"></div>
+   <div class="profile">
+    <div class="id"></div><div class="who"></div>
+    <div class="row"><div class="voice-label"></div><span class="voice"></span></div>
+    <div class="row"><div class="profile-label"></div><span class="enrolled"></span></div>
+    <div class="row"><div class="memory-label"></div><span class="memory"></span></div>
+    <div class="note nv-memory-status" hidden></div>
+    <button class="nv-enroll" hidden></button>
+   </div>
+   <div class="live" role="status"></div>
+   <button class="switch-text" hidden></button>
+   <div class="composer" hidden>
+    <textarea rows="1" autocomplete="off" placeholder="Scrivi a Nova…"></textarea>
+    <button class="send" disabled></button>
+   </div>
+  </aside>
+ </main>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('vespro'),$=s=>root.querySelector(s),shell=$('.vs-shell'),canvas=$('canvas'),ctx=canvas.getContext('2d')
+const paths={
+send:'<path d="M12 20V4m-7 7 7-7 7 7"/>',
+'new-chat':'<path d="M13 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-7M10 14l1-4 8-8 3 3-8 8z"/>',
+chat:'<path d="M7.5 18.4 4 21l.4-5.3A8.3 8.3 0 0 1 3 11c0-4.7 4-8 9-8s9 3.3 9 8-4 8.2-9 8.2q-2.5 0-4.5-.8Z"/><path d="M8 9.5h8M8 13h5"/>',
+mic:'<rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 10.5V12a7 7 0 1 0 14 0v-1.5M12 19v3"/>',
+stop:'<rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor" stroke="none"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4.6 20a7.4 6 0 0 1 14.8 0"/>',
+mini:'<path d="M4 10h6V4M20 14h-6v6M10 10 4 4m10 10 6 6"/>',
+full:'<path d="M4 10V4h6m4 16h6v-6M4 4l6 6m4 4 6 6"/>',
+back:'<path d="m6 6 12 12M6 18 18 6"/>'}
+function icon(name,key=name){$('.'+name).innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+paths[key]+'</svg>'}
+for(const k of ['user','chat','back','new-chat'])icon(k)
+const meter=Array.from({length:19},()=>{
+ const item=document.createElement('i');$('.wave').append(item);return item
+})
+const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
+const mic=$('.nv-mic'),chat=$('.nv-chat'),profile=$('.user'),panel=$('aside')
+const messages=$('.nv-messages'),enroll=$('.nv-enroll'),retry=$('.nv-retry')
+const caption=$('.caption'),viewport=$('.viewport'),hint=$('.nv-hint')
+let state=0,mini=false,opened='',audioLevel=0
+let data=null,revision=-1,session=null,connected=false,english=false
+let speech=null,words=[],shownText='',active=-1
+let followMessages=true,messageCount=0
+const tr=(it,en)=>english?en:it
+function label(button,text){
+ button.title=text
+ button.setAttribute('aria-label',text)
+}
+function statusText(){
+ return ({
+  loading:tr('Caricamento','Loading'),idle:'Nova',listen:tr('Ti ascolto','Listening'),
+  think:tr('Ci penso…','Thinking…'),speak:tr('Sto parlando','Speaking'),
+  error:tr('Errore','Error'),stopping:tr('Arresto…','Stopping…')
+ })[data?.state]||'Nova'
+}
+function greeting(){
+ const hour=new Date().getHours()
+ if(hour>=5&&hour<12)return tr('Buongiorno.','Good morning.')
+ if(hour>=12&&hour<17)return tr('Buon pomeriggio.','Good afternoon.')
+ return tr('Buonasera.','Good evening.')
+}
+
+// Use actual wrapped line positions, including after a font or width change.
+function positionCaption(instant=true){
+ if(mini||viewport.hidden||!words.length)return
+ const height=parseFloat(getComputedStyle(caption).lineHeight)
+ const line=Math.round((words[Math.max(0,active)].offsetTop-words[0].offsetTop)/height)
+ const first=Math.max(0,Math.min(line-1,caption.offsetHeight/height-3))
+ caption.style.transitionDuration=instant?'0s':'.28s'
+ caption.style.transform='translateY('+(-first*height)+'px)'
+}
+function clearCaption(){
+ caption.replaceChildren()
+ caption.style.transform=''
+ words=[]
+ active=-1
+ shownText=''
+ viewport.hidden=true
+}
+function highlight(){
+ if(mini||!speech?.text)return
+ const changed=shownText!==speech.text
+ if(changed){
+  if(shownText&&!speech.text.startsWith(shownText+' '))clearCaption()
+  const extra=speech.text.slice(shownText.length).trim()
+  for(const token of extra.split(/\s+/)){
+   const word=document.createElement('span')
+   word.textContent=token
+   caption.append(word,' ')
+   words.push(word)
+  }
+  shownText=speech.text
+  viewport.hidden=false
+ }
+ const next=Math.min(speech.index,words.length-1)
+ if(!changed&&next===active)return
+ for(let i=Math.max(0,Math.min(active,next));i<=Math.max(active,next);i++){
+  words[i].classList.toggle('lit',i<next)
+  words[i].classList.toggle('current',i===next)
+ }
+ active=next
+ positionCaption(changed)
+}
+function paint(){
+ shell.classList.toggle('mini',mini)
+ icon('size',mini?'full':'mini')
+ label($('.size'),mini?tr('Espandi Nova','Expand Nova'):tr('Riduci a barra','Compact view'))
+ if(!data)return
+ const lastMessage=data.messages.at(-1)
+ const question=data.channel!=='text'&&state===2&&lastMessage?.role==='user'?lastMessage.text:''
+ shell.classList.toggle('quoting',!mini&&(state===3||!!question))
+ shell.classList.toggle('listening',state===1)
+ const idle=data.state==='idle'&&(data.prepared||data.channel==='text')
+ $('.nv-status').textContent=!mini&&idle?greeting():statusText()
+ $('.live').textContent=data.conversation?statusText():''
+ $('.live').hidden=!data.conversation
+ hint.textContent=mini?'':data.hint
+ if(idle&&(data.channel==='text'||/^(Premi il microfono per avviare|Press the microphone to start|Conversazione fermata|Conversation stopped)/.test(data.hint)))
+  hint.textContent=mini?'':tr('Di cosa parliamo?','What shall we talk about?')
+ if(!mini&&data.channel==='text'&&!data.prepared&&!data.busy)hint.textContent=tr('Voce non disponibile. Puoi usare la chat.','Voice unavailable. You can still chat.')
+ if(state===3||question||(state===1&&/^(Ti ascolto\.|Listening\.|I.m listening)/.test(data.hint)))hint.textContent=''
+ shell.classList.toggle('guided',!mini&&!!hint.textContent&&(state===1||!retry.hidden||data.state==='error'||hint.textContent.length>55))
+ if(mini||state!==3)clearCaption()
+ caption.classList.toggle('question',!!question)
+ if(mini)return
+ if(question){
+  viewport.hidden=false
+  caption.textContent=question
+ }else if(state===3)highlight()
+}
+function resize(){
+ const compact=window.innerHeight<370
+ if(!compact&&opened==='chat'&&!data?.conversation)fitDraft()
+ if(compact!==mini){
+  mini=compact
+  if(opened)showPanel('')
+  paint()
+ }
+ positionCaption()
+}
+window.addEventListener('resize',resize)
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>positionCaption()).observe(caption)
+
+const draft=$('textarea'),send=$('.send'),newChat=$('.new-chat'),switchText=$('.switch-text')
+let sending=false
+function fitDraft(){
+ draft.style.height='auto'
+ draft.style.height=Math.max(38,draft.scrollHeight)+'px'
+ if(followMessages)messages.scrollTop=messages.scrollHeight
+}
+function writingTurn(){
+ return data?.channel==='text'&&data.busy&&data.state!=='loading'
+}
+function renderComposer(){
+ const inChat=opened==='chat'
+ const writing=inChat&&!data?.conversation
+ shell.classList.toggle('writing',writing)
+ $('.composer').hidden=!writing
+ $('.chat-info').hidden=!writing
+ switchText.hidden=!inChat||!data?.conversation
+ newChat.hidden=!writing||data?.channel!=='text'||(!messageCount&&!data.failed_text)
+ newChat.disabled=!!data?.busy||sending
+ if(!inChat)return
+ $('h2').textContent=writing?'Chat':tr('Conversazione','Conversation')
+ $('.chat-info').textContent=tr('Solo testo · Memoria disattivata','Text only · Memory off')
+ switchText.textContent=tr('Termina voce e scrivi','End voice and type')
+ label(newChat,tr('Nuova chat','New chat'))
+ if(!writing)return
+ const pending=writingTurn()
+ const failed=data?.channel==='text'&&data.state==='error'&&!!data.failed_text
+ $('.live').hidden=!data?.busy&&!failed
+ $('.live').textContent=failed||pending?data.hint:statusText()
+ $('.nv-empty').textContent=tr('Di cosa parliamo?','What shall we talk about?')
+ draft.placeholder=tr('Scrivi a Nova…','Message Nova…')
+ draft.setAttribute('aria-label',draft.placeholder)
+ draft.readOnly=pending||sending
+ send.disabled=!connected||sending||data?.state==='stopping'||(!pending&&(!!data?.busy||!draft.value?.trim()))
+ icon('send',pending?'stop':'send')
+ label(send,pending?tr('Interrompi risposta','Stop reply'):tr('Invia messaggio','Send message'))
+}
+async function chatAction(action){
+ if(sending||!connected)return
+ sending=true
+ renderComposer()
+ try{
+  const result=await action()
+  if(result.accepted){
+   draft.value=''
+   followMessages=true
+  }
+  update(await window.pywebview.api.snapshot(null,true))
+  if(data.failed_text&&!draft.value)draft.value=data.failed_text
+ }catch{bridgeError()}
+ finally{
+  sending=false
+  renderComposer()
+  if(opened==='chat'&&!data.conversation){
+   fitDraft()
+   draft.focus?.()
+  }
+ }
+}
+function submitText(){
+ if(send.disabled||sending||opened!=='chat'||data.conversation)return
+ const api=window.pywebview.api
+ if(writingTurn())return chatAction(()=>api.cancel_text())
+ const text=draft.value.trim()
+ if(text)return chatAction(()=>api.send_text(text))
+}
+draft.addEventListener('input',()=>{
+ fitDraft()
+ send.disabled=sending||!connected||!!data?.busy||!draft.value.trim()
+})
+draft.addEventListener('keydown',event=>{
+ if(event.key!=='Enter'||event.shiftKey||event.isComposing)return
+ event.preventDefault()
+ if(!event.repeat&&!writingTurn())submitText()
+})
+send.onclick=submitText
+switchText.onclick=()=>chatAction(()=>window.pywebview.api.stop_conversation())
+newChat.onclick=()=>{
+ if(window.confirm(tr('Iniziare una nuova chat e cancellare i messaggi dalla finestra?','Start a new chat and clear these messages?')))
+  return chatAction(()=>window.pywebview.api.clear_chat())
+}
+
+function showPanel(key){
+ const previous=opened
+ opened=key===opened?'':key
+ shell.classList.toggle('reading',!!opened)
+ panel.hidden=!opened
+ for(const selector of ['header','.copy'])$(selector).inert=!!opened
+ chat.setAttribute('aria-expanded',String(opened==='chat'))
+ profile.setAttribute('aria-expanded',String(opened==='profile'))
+ $('.profile').hidden=opened!=='profile'
+ messages.hidden=opened!=='chat'||!messageCount
+ $('.nv-empty').hidden=opened!=='chat'||!!messageCount
+ renderComposer()
+ if(!opened){
+  if(previous)(previous==='chat'?chat:profile).focus?.()
+  return
+ }
+ if(opened==='profile')$('h2').textContent=profile.title
+ if(opened==='chat'&&!data?.conversation){
+  fitDraft()
+  draft.focus?.()
+ }else $('.back').focus?.()
+ if(opened==='chat'&&followMessages)messages.scrollTop=messages.scrollHeight
+}
+chat.onclick=()=>showPanel('chat')
+profile.onclick=()=>showPanel('profile')
+$('.back').onclick=()=>showPanel('')
+messages.addEventListener('scroll',()=>{
+ if(opened==='chat'&&messages.clientHeight>0)
+  followMessages=messages.scrollHeight-messages.scrollTop-messages.clientHeight<40
+})
+function transcript(){
+ if(data.session!==session||data.messages.length<messageCount){
+  session=data.session
+  messages.replaceChildren()
+  messageCount=0
+  followMessages=true
+ }
+ if(data.messages.length===messageCount&&messageCount)return
+ for(const m of data.messages.slice(messageCount)){
+  const item=document.createElement('div'),author=document.createElement('span'),text=document.createElement('p')
+  item.className=m.role==='user'?'nv-message mine':'nv-message'
+  author.textContent=m.role==='user'?tr('TU','YOU'):'NOVA'
+  text.textContent=m.text
+  item.append(author,text)
+  messages.append(item)
+ }
+ messageCount=data.messages.length
+ messages.hidden=opened!=='chat'||!messageCount
+ $('.nv-empty').hidden=opened!=='chat'||!!messageCount
+ if(followMessages)messages.scrollTop=messages.scrollHeight
+}
+function controls(){
+ document.documentElement.lang=english?'en':'it'
+ label(chat,data.conversation?tr('Conversazione','Conversation'):tr('Scrivi a Nova','Message Nova'))
+ label(profile,tr('Profilo vocale','Voice profile'))
+ label($('.back'),tr('Chiudi','Close'))
+ $('.nv-empty').textContent=tr('Qui apparirà la conversazione in corso.','Your conversation will appear here.')
+ const running=data.conversation
+ shell.classList.toggle('active',running)
+ mic.disabled=(!data.prepared||data.busy)&&!running
+ icon('mic',running?'stop':'mic')
+ mic.setAttribute('aria-pressed',String(running))
+ label(mic,running?tr('Ferma conversazione','Stop conversation'):tr('Avvia conversazione','Start conversation'))
+ retry.hidden=data.prepared||data.busy||(data.state!=='error'&&data.channel!=='text')
+ retry.textContent=data.channel==='text'?tr('Riattiva voce','Retry voice setup'):tr('Riprova','Try again')
+ const fixed=data.verify_voice===false
+ enroll.hidden=fixed||!data.prepared
+ enroll.disabled=!!data.busy||running
+ enroll.textContent=data.enrolled?tr('Registra di nuovo la mia voce','Record my voice again'):tr('Registra la mia voce','Record my voice')
+ const owner=fixed?data.channel!=='text':data.identity==='alberto',personal=data.identity==='personal',guest=data.identity==='guest'
+ const likely=data.identity==='likely'||(data.voice_preview&&data.state==='listen'&&running)
+ const who=personal?tr('Alberto · dialogo','Alberto · chat'):likely?tr('Voce compatibile','Possible match'):owner?'Alberto':guest?tr('Ospite','Guest'):tr('Profilo vocale','Voice profile')
+ $('.id').textContent=owner||personal||guest?who[0]:'N'
+ $('.who').textContent=who
+ $('.voice-label').textContent=tr('Voce di Nova','Nova’s voice')
+ $('.voice').textContent=data.voice
+ $('.profile-label').textContent=fixed?tr('Verifica vocale','Voice verification'):tr('Impronta vocale','Voiceprint')
+ $('.enrolled').textContent=fixed?tr('Disattivata','Off'):data.enrolled?tr('Registrata','Enrolled'):tr('Assente','Not enrolled')
+ $('.memory-label').textContent=tr('Memoria','Memory')
+ $('.memory').textContent=owner?tr('Attiva','On'):tr('Disattivata','Off')
+ const memory=$('.nv-memory-status')
+ memory.textContent=owner?data.memory_status||'':''
+ memory.hidden=!memory.textContent
+ $('.foot').textContent=owner||personal||guest||likely?who+'  ·  '+(owner?tr('Memoria attiva','Memory on'):tr('Memoria disattivata','Memory off')):
+  running&&data.enrolled?tr('Verifica vocale in corso','Verifying voice'):''
+}
+function update(next){
+ if(!next||next.revision<revision)return
+ if(next.progress_only){
+  if(next.revision!==revision)return
+  audioLevel=next.input_level??next.speech?.level??0
+  if(state===3&&next.speech){
+   speech=next.speech
+   highlight()
+  }
+  return
+ }
+ const previous=data?.state
+ if(data&&next.session!==session&&next.channel!=='text')draft.value=''
+ if(next.failed_text&&next.failed_text!==data?.failed_text&&!draft.value)draft.value=next.failed_text
+ if(next.session!==session||next.state!=='speak')speech=null
+ if(next.state==='speak'&&(next.session!==session||previous!=='speak'))clearCaption()
+ data=next
+ revision=data.revision
+ english=data.language==='en'
+ state=({listen:1,think:2,speak:3})[data.state]||0
+ speech=data.speech??speech
+ audioLevel=data.input_level??data.speech?.level??0
+ controls()
+ transcript()
+ paint()
+ renderComposer()
+ if(opened==='chat'&&!data.conversation)fitDraft()
+ if(previous!==data.state&&motion&&!opened&&!mini)
+  $('.copy').animate?.([{opacity:.18,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'ease-out'})
+}
+function bridgeError(){
+ connected=false
+ if(opened)showPanel('')
+ clearCaption()
+ speech=null
+ state=0
+ $('.nv-status').textContent=tr('Disconnessa','Offline')
+ hint.textContent=tr('Chiudi e riapri Nova.','Close and reopen Nova.')
+ mic.disabled=enroll.disabled=retry.disabled=true
+}
+async function command(name){
+ if(!connected)return
+ if(opened)showPanel('')
+ mic.disabled=true
+ try{
+  await window.pywebview.api[name]()
+  update(await window.pywebview.api.snapshot(null,true))
+ }catch{bridgeError()}
+}
+mic.onclick=()=>{if(!mic.disabled)return command(data.conversation?'stop_conversation':'start_turn')}
+retry.onclick=()=>command('retry_preparation')
+enroll.onclick=()=>{
+ if(window.confirm(tr('Registra tre frasi con la voce di Alberto. Il profilo resterà sul Mac. La verifica vocale può sbagliare e non impedisce la riproduzione di registrazioni. Continuare?',
+  'Record three phrases in Alberto’s voice. The profile stays on this Mac. Voice verification can make mistakes and cannot prevent replay. Continue?')))return command('enroll_voice')
+}
+$('.size').onclick=async()=>{
+ if(!connected)return
+ $('.size').disabled=true
+ try{await window.pywebview.api.compact(!mini)}catch{bridgeError()}
+ finally{$('.size').disabled=false}
+}
+window.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return
+ if(opened)showPanel('')
+ else if(data?.conversation)mic.onclick()
+})
+async function poll(){
+ if(!connected)return
+ try{
+  update(await window.pywebview.api.snapshot(revision,true))
+  setTimeout(poll,state===1||state===3?50:100)
+ }catch{bridgeError()}
+}
+window.addEventListener('pywebviewready',async()=>{
+ connected=true
+ try{update(await window.pywebview.api.ready());poll()}catch{bridgeError()}
+})
+resize()
+icon('mic')
+const {cos,sin,PI,pow,exp}=Math,tau=2*PI
+let seed=141
+const random=()=>{seed=seed*16807%2147483647;return seed/2147483647}
+const rays=Array.from({length:255},(_,i)=>{
+ const z=1-2*(i+.5)/255
+ return {a:i*2.39996323,r:Math.sqrt(1-z*z),z,q:random(),l:.72+.28*random(),b:random()*tau}
+})
+function circle(steps){
+ return Array.from({length:steps+1},(_,i)=>{
+  const a=tau*i/steps
+  return [cos(a),sin(a),cos(2*a),sin(2*a),cos(3*a),sin(3*a),cos(5*a),sin(5*a)]
+ })
+}
+const circles=[circle(165),circle(74)]
+const grains=Array.from({length:540},()=>[random()*tau,random(),random(),random()])
+let last=0,t=0,listen=0,think=0,speak=0,voice=0,still=''
+function draw(ms){
+ if(!root.isConnected)return
+ requestAnimationFrame(draw)
+ if(document.hidden||opened||ms-last<30)return
+ const dt=Math.min(.06,(ms-last)/1000);last=ms
+ if(!mini&&state===1){
+  meter.forEach((bar,i)=>{
+   const level=motion ? .15+.85*audioLevel : .45
+   const variation=motion?sin(6*t-i*.31+.57*sin(i*3+t*4))**2:sin(i*2.7)**2
+   bar.style.transform='scaleY('+(.16+level*variation*sin(PI*i/18))+')'
+   bar.style.opacity=.44+.56*sin(PI*i/18)
+  })
+ }
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1)
+ if(!w||!h)return
+ const cache=[w,h,dpr,state,mini].join('-')
+ if(!motion&&cache===still)return
+ still=motion?'':cache
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+ }
+ if(motion)t+=dt
+ const ease=motion?1-exp(-dt*4.4):1
+ listen+=((state===1?1:0)-listen)*ease
+ think+=((state===2?1:0)-think)*ease
+ speak+=((state===3?1:0)-speak)*ease
+ voice=motion?voice+(audioLevel*speak-voice)*dt*13:0
+ const k=Math.min(w,h)/416
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h)
+ ctx.translate(w/2,h/2);ctx.scale(k,k)
+ ctx.globalCompositeOperation='lighter'
+ const strength=(1+.2*listen+.25*voice)
+ function halo(x,y,r,color,alpha,sy=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(1,sy)
+  const g=ctx.createRadialGradient(0,0,0,0,0,r)
+  g.addColorStop(0,color);g.addColorStop(.21,color+'75');g.addColorStop(.52,color+'22');g.addColorStop(1,color+'00')
+  ctx.globalAlpha=Math.min(1,strength*alpha);ctx.fillStyle=g;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore()
+ }
+ // Rings on a tilted, gently rippling surface. The projected curves tighten at the folds.
+ const breathe=sin(1.48*t)
+ const radius=143*(1+.029*breathe+.065*listen-.145*think+.085*voice)
+ halo(0,0,radius*1.52,'#ff4328',.29)
+ const lines=mini?29:82,curve=circles[+mini]
+ const ph=.45*t+.2*sin(t*.71),sp=sin(ph),cp=cos(ph)
+ const layers=[
+  ['#ff5036','#ffce72',.148,.55],
+  ['#ff2954','#c13192',.112,2.52],
+  ['#ff9542','#ff5636',.093,4.44]
+ ]
+ for(const [color,end,energy,q] of layers){
+  const turn=ph*.31+q
+  const dx=cos(turn),dy=sin(turn)
+  const g=ctx.createLinearGradient(-radius*dx,-radius*dy,radius*dx,radius*dy)
+  g.addColorStop(0,end);g.addColorStop(.38,color);g.addColorStop(.74,end);g.addColorStop(1,color)
+  ctx.strokeStyle=g
+  for(let i=0;i<lines;i++){
+   const u=i/(lines-1),f=u*PI
+   const beta=q+.48*sin(ph+q)+f*.62
+   const tilt=.65+.26*sin(ph+2*q+f)+.24*think
+   const ex=cos(beta),ey=sin(beta)
+   const zAngle=cos(tilt)
+   const depth=sin(tilt)
+   const thickness=(i===0||i===lines-1)
+   ctx.lineWidth=mini?1.32:thickness?.91:.58
+   ctx.globalAlpha=Math.min(1,(thickness?.34:energy*(.62+.58*sin(f)))*(mini?1.48:1)*strength)
+   ctx.beginPath()
+   const la=q+ph+f*1.3,da=q-ph*1.4+f,za=ph+q-f
+   const sl=sin(la),cl=cos(la),sd=sin(da),cd=cos(da),sz=sin(za),cz=cos(za)
+   const base=.88+.115*cos(f+.36*sin(t+q))
+   for(let j=0;j<curve.length;j++){
+    const v=curve[j]
+    const lobe=v[4]*sl+v[5]*cl
+    const drift=v[2]*sd+v[3]*cd
+    const density=base+.093*lobe+.051*drift+.045*voice*(v[6]*sp+v[7]*cp)
+    const r=radius*density
+    const x=r*v[0],y=r*v[1],z=radius*(.16*drift+.14*(v[4]*sz+v[5]*cz)+.31*(u-.5))
+    const b=y*zAngle-z*depth,c=y*depth+z*zAngle,p=720/(720-c)
+    ctx.lineTo((x*ex-b*ey)*p,(x*ey+b*ex)*p)
+   }
+   ctx.closePath();ctx.stroke()
+  }
+ }
+ for(const [a,d,s,b] of grains){
+  const u=(d+t*.016)%1,angle=a+.035*t*(.3+b)
+  const r=radius*(.22+u*1.10)
+  ctx.globalAlpha=(.28+.28*sin(t*1.2+43*b))*(1-u)*strength
+  ctx.fillStyle=b>.36?'#ff8b67':'#ffb553'
+  ctx.fillRect(r*cos(angle),r*sin(angle),.6+1.35*s,.6+1.35*s)
+ }
+ const ca=cos(t*.053),sa=sin(t*.053)
+ for(const p of rays){
+  const X=p.r*cos(p.a)*ca+p.z*sa,Y=p.r*sin(p.a),Z=p.z*ca-p.r*cos(p.a)*sa
+  const a=Math.atan2(Y,X),len=Math.hypot(X,Y),depth=(Z+1)/2
+  const wobble=sin(5*a+.83*t+Z*2)+.55*cos(3*a-t*.63)
+  const wave=pow(.5+.5*cos(3*a+Z*4-1.42*t),3)
+  const phase=p.q+t*.121
+  const tail=radius*p.l*len*(.85+.058*wobble+.09*wave+.15*voice*sin(3*a+t+p.b))
+  const curl=.24*wobble+.24*think*sin(t*2+a)
+  const ex=tail*cos(a+curl*.35),ey=tail*sin(a+curl*.35)
+  const cx=.56*tail*cos(a+curl),cy=.56*tail*sin(a+curl)
+  function tone(u,light){
+   const f=cos((phase-u*.34)*tau)
+   const hue=9+35*pow(Math.max(f,0),3)-74*pow(Math.max(-f,0),7)
+   return 'hsl('+hue+',100%,'+light+'%)'
+  }
+  ctx.globalAlpha=Math.min(.96,(.05+depth*.11+.16*wave)*strength)
+  const g=ctx.createLinearGradient(0,0,ex,ey)
+  g.addColorStop(0,'#ffbd8200');g.addColorStop(.31,tone(.31,50));g.addColorStop(.69,tone(.69,51));g.addColorStop(1,tone(1,67))
+  ctx.strokeStyle=g;ctx.lineWidth=(mini?1.7:.34)+.65*wave+.54*depth
+  ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(cx,cy,ex,ey);ctx.stroke()
+  const pulse=pow(.5+.5*sin(p.b+t*1.87),3)
+  if(!mini&&p.q>.31){
+   ctx.fillStyle=tone(1,69+21*pulse);ctx.beginPath();ctx.arc(ex,ey,.39+depth*.5+.52*pulse,0,tau);ctx.fill()
+   if(pulse>.7&&p.q>.65)halo(ex,ey,5,'#ff8250',pulse*.6)
+  }
+  if((listen+think+speak)>.01&&p.q>.66){
+   const v=(p.q*11+t*(.49+.18*think))%1,u=speak>.5?v:1-v
+   const x=2*u*(1-u)*cx+u*u*ex,y=2*u*(1-u)*cy+u*u*ey
+   halo(x,y,5,'#ffad4d',sin(PI*u)*(listen+think+speak))
+  }
+ }
+ for(let i=0;i<16;i++){
+  const a=i*PI/8+.035*sin(t*.5),len=radius*(i%2?.39:i%4?.64:.92)*(1+.12*sin(2*t+i))
+  ctx.save();ctx.rotate(a);const g=ctx.createLinearGradient(0,0,len,0)
+  g.addColorStop(0,'#fff9ce');g.addColorStop(.34,'#ffb155');g.addColorStop(.78,'#ff6a3d8a');g.addColorStop(1,'#ff955500')
+  ctx.fillStyle=g;ctx.globalAlpha=Math.min(1,(i%2?.25:.76)*strength)
+  const b=i%2?1.5:5.8
+  ctx.beginPath();ctx.moveTo(0,-b);ctx.quadraticCurveTo(len*.19,-.7,len,0);ctx.quadraticCurveTo(len*.21,.7,0,b);ctx.fill();ctx.restore()
+ }
+ halo(0,0,59,'#ff7839',.62)
+ halo(0,0,25,'#fffac2',1)
+ halo(0,0,11,'#ffffff',1)
+}
+requestAnimationFrame(draw)
+})()
+</script>
+</body>
+</html>

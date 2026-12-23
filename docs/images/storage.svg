@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="344" viewBox="0 0 1040 344" role="img" aria-labelledby="title desc">
+<title id="title">Inside an Atlas event</title>
+<desc id="desc">An event ID links the original metadata and SHA-256 digest in SQLite to the archived MP4. Internal queries return event summaries.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#8fcaff" stroke-width="1.5"/></marker></defs>
+<rect width="1040" height="344" rx="20" fill="#101829"/>
+<g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#f5f6fd">
+<text x="34" y="46" text-anchor="start" font-size="26" font-weight="700" fill="#8fcaff">Inside an Atlas event</text>
+<path d="M295 195H342V121H386" fill="none" stroke="#8fcaff" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M342 195V269H386" fill="none" stroke="#8fcaff" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M651 121H742" fill="none" stroke="#8fcaff" stroke-width="2.5" marker-end="url(#arrow)"/><text x="698" y="108" font-size="18" fill="#8fcaff">read</text>
+<g transform="translate(164 195)">
+  <rect x="-131" y="-44" width="262" height="88" rx="14" fill="#1b2941" stroke="#455875"/>
+  <text y="-5" font-size="22" font-weight="700">PUT /events/{id}</text>
+  <text y="23" font-size="18" fill="#c6d3e6">JSON and MP4</text>
+</g>
+<g transform="translate(520 121)">
+  <rect x="-131" y="-44" width="262" height="88" rx="14" fill="#1b2941" stroke="#455875"/>
+  <text y="-5" font-size="22" font-weight="700">SQLite</text>
+  <text y="23" font-size="18" fill="#c6d3e6">Metadata and digest</text>
+</g>
+<g transform="translate(520 269)">
+  <rect x="-131" y="-44" width="262" height="88" rx="14" fill="#1b2941" stroke="#455875"/>
+  <text y="-5" font-size="22" font-weight="700">Event directory</text>
+  <text y="23" font-size="18" fill="#c6d3e6">evt-1001/clip.mp4</text>
+</g>
+<g transform="translate(876 121)">
+  <rect x="-131" y="-44" width="262" height="88" rx="14" fill="#1b2941" stroke="#455875"/>
+  <text y="-5" font-size="22" font-weight="700">Internal queries</text>
+  <text y="23" font-size="18" fill="#c6d3e6">Event summaries</text>
+</g>
+</g>
+</svg>

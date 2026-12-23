@@ -1,0 +1,17 @@
+# Device
+DEVICE_ID=cerberus-01
+
+# Camera
+CAMERA_ID=main_camera
+
+# RTSP stream
+RTSP_URL=rtsp://username:password@192.168.1.100:554/stream
+
+# ONVIF
+ONVIF_HOST=192.168.1.100
+ONVIF_PORT=80
+ONVIF_USERNAME=username
+ONVIF_PASSWORD=password
+
+# Upload server
+UPLOAD_URL=https://upload.local:8000

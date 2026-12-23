@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="344" viewBox="0 0 1040 344" role="img" aria-labelledby="title">
+<title id="title">One available pre-event segment and the next three segments form a motion clip</title>
+<rect width="1040" height="344" rx="20" fill="#101829"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="39" y="44" text-anchor="start" fill="#f5f6fd" font-size="25" font-weight="700">RTSP stream</text>
+<path d="M816 37H992m-9 -6 9 6 -9 6" fill="none" stroke="#bdc8db" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="754" y="44" text-anchor="start" fill="#bdc8db" font-size="20" font-weight="400">Time</text>
+<text x="345" y="84" text-anchor="start" fill="#ffb58a" font-size="21" font-weight="700">ONVIF motion</text>
+<rect x="38" y="107" width="106" height="81" rx="7" fill="#141e31" stroke="#42536f" stroke-width="1.5"/>
+<path d="M49 117h4m-4 61h4" fill="none" stroke="#bdc8db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M65 117h4m-4 61h4" fill="none" stroke="#bdc8db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M81 117h4m-4 61h4" fill="none" stroke="#bdc8db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M97 117h4m-4 61h4" fill="none" stroke="#bdc8db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M113 117h4m-4 61h4" fill="none" stroke="#bdc8db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M129 117h4m-4 61h4" fill="none" stroke="#bdc8db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="91.0" y="155" text-anchor="middle" fill="#bdc8db" font-size="21" font-weight="700">Older</text>
+<rect x="154" y="107" width="163" height="81" rx="7" fill="#1c3749" stroke="#8fcaff" stroke-width="1.5"/>
+<path d="M165 117h4m-4 61h4" fill="none" stroke="#8fcaff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M181 117h4m-4 61h4" fill="none" stroke="#8fcaff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M197 117h4m-4 61h4" fill="none" stroke="#8fcaff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M213 117h4m-4 61h4" fill="none" stroke="#8fcaff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M229 117h4m-4 61h4" fill="none" stroke="#8fcaff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M245 117h4m-4 61h4" fill="none" stroke="#8fcaff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M261 117h4m-4 61h4" fill="none" stroke="#8fcaff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M277 117h4m-4 61h4" fill="none" stroke="#8fcaff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M293 117h4m-4 61h4" fill="none" stroke="#8fcaff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="235.5" y="155" text-anchor="middle" fill="#8fcaff" font-size="21" font-weight="700">Before</text>
+<rect x="327" y="107" width="196" height="81" rx="7" fill="#133339" stroke="#76e3ca" stroke-width="1.5"/>
+<path d="M338 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M354 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M370 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M386 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M402 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M418 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M434 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M466 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M482 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M498 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="425.0" y="155" text-anchor="middle" fill="#76e3ca" font-size="21" font-weight="700">Next 1</text>
+<rect x="533" y="107" width="166" height="81" rx="7" fill="#133339" stroke="#76e3ca" stroke-width="1.5"/>
+<path d="M544 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M560 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M576 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M592 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M608 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M624 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M656 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M672 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M688 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="616.0" y="155" text-anchor="middle" fill="#76e3ca" font-size="21" font-weight="700">Next 2</text>
+<rect x="709" y="107" width="176" height="81" rx="7" fill="#133339" stroke="#76e3ca" stroke-width="1.5"/>
+<path d="M720 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M736 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M752 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M768 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M784 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M800 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M816 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M832 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M848 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M864 117h4m-4 61h4" fill="none" stroke="#76e3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="797.0" y="155" text-anchor="middle" fill="#76e3ca" font-size="21" font-weight="700">Next 3</text>
+<rect x="895" y="107" width="107" height="81" rx="7" fill="#141e31" stroke="#42536f" stroke-width="1.5"/>
+<path d="M906 117h4m-4 61h4" fill="none" stroke="#bdc8db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M922 117h4m-4 61h4" fill="none" stroke="#bdc8db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M938 117h4m-4 61h4" fill="none" stroke="#bdc8db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M954 117h4m-4 61h4" fill="none" stroke="#bdc8db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M970 117h4m-4 61h4" fill="none" stroke="#bdc8db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M986 117h4m-4 61h4" fill="none" stroke="#bdc8db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="948.5" y="155" text-anchor="middle" fill="#bdc8db" font-size="21" font-weight="700">Later</text>
+<path d="M322 78V199" fill="none" stroke="#ffb58a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="322" cy="78" r="6" fill="#ffb58a"/>
+<path d="M154 204v14h731v-14M520 218v30m-7 -9 7 9 7 -9" fill="none" stroke="#bdc8db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="520" y="282" text-anchor="middle" fill="#f5f6fd" font-size="24" font-weight="700">FFmpeg joins the selected segments into clip.mp4</text>
+<text x="520" y="317" text-anchor="middle" fill="#bdc8db" font-size="20" font-weight="400">Segment lengths vary with keyframes. The first segment sets the estimated start time.</text>
+</g>
+</svg>

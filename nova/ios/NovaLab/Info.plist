@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Nova usa il microfono per la conversazione vocale. Il server invia le frasi a Google per la trascrizione. Tocca Stop per terminare.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Nova usa Face ID per associare questo iPhone e aprire la sessione.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Nova si connette al tuo server sulla rete locale.</string>
+</dict>
+</plist>

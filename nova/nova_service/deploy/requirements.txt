@@ -1,0 +1,9 @@
+# Python 3.12, arm64. Independent of the macOS UI environment.
+websockets==17.4
+cryptography==51.0.1
+google-cloud-speech==2.41.0
+google-cloud-texttospeech==2.38.0
+numpy==2.5.4
+emoji==2.16.0
+sentence-transformers==6.3.0
+qdrant-client==1.20.0

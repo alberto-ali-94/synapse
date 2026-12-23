@@ -1,0 +1,29 @@
+# Local Python environment and bytecode
+/config.toml
+.venv/
+.venv-backup-*/
+__pycache__/
+*.py[cod]
+
+# Atlas experiments and tests not yet released
+experiments/*
+tests/*
+Appunti/*
+
+
+# Cerberus events folders
+event/*
+# Local database, snapshots and test tools
+/data/
+/backups/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.bak
+*.backup
+.pytest_cache/
+.coverage
+!tests/test_*.py
